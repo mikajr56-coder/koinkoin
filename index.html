@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klik Koin V21 - 10 Game!</title>
+<style>
+body{font-family:'Segoe UI',sans-serif;background:linear-gradient(135deg,#FF0080,#FF8C00,#FFEB3B,#00E676,#00B0FF,#7C4DFF);background-size:400% 400%;animation:grad 10s ease infinite;text-align:center;padding:12px;margin:0;color:white;min-height:100vh}
+@keyframes grad{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes wiggle{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(4deg) scale(1.08)}}
+@keyframes bounce{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-90px)}}
+@keyframes fall{0%{top:-40px}100%{top:300px}}
+@keyframes spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+.card{background:rgba(255,255,255,.97);color:#222;padding:16px;border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:540px;margin:12px auto}
+#koin{font-size:125px;cursor:pointer;user-select:none;animation:wiggle 1.5s infinite;display:inline-block}
+#koin:active{transform:scale(.8) rotate(-12deg)}
+button{background:#111;color:white;border:none;padding:12px;border-radius:14px;width:100%;margin-top:8px;font-size:14px;font-weight:bold;cursor:pointer}
+button:active{transform:translateY(2px) scale(.98)}
+input{width:100%;padding:12px;border:2px solid #eee;border-radius:12px;box-sizing:border-box}
+.box{background:#FFFDE7;border:2px solid #FFB300;padding:11px;border-radius:14px;margin-top:10px;text-align:left}
+.tabBtn{width:19%;display:inline-block;font-size:9px;padding:9px 1px;margin:2px 0}
+.tabBtn.active{background:#FF5722}
+.avatarBtn{width:22%;display:inline-block;font-size:24px;background:white;color:black;border:2px solid #ddd}
+.avatarBtn.active{border-color:#FF5722;background:#FFF3E0}
+.frameBtn{width:30%;display:inline-block;font-size:12px;background:white;color:black;border:2px solid #ddd}
+.frameBtn.active{border-color:#FF5722;background:#FFF3E0}
+.memoryGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.memoryCard{font-size:28px;background:#7B1FA2;color:white;padding:14px 0;border-radius:12px;cursor:pointer}
+.memoryCard.open{background:white;color:black;border:2px solid #7B1FA2}
+#gameArea{position:relative;height:260px;background:linear-gradient(#87CEEB,#E3F2FD);border-radius:16px;overflow:hidden;border:2px dashed #90CAF9;margin-top:10px;display:none}
+.koinJatuh{position:absolute;font-size:32px;cursor:pointer;animation:fall 2.5s linear forwards}
+.wheel{font-size:80px;display:inline-block}
+.wheel.spinning{animation:spin 1s ease}
+.raceTrack{background:#E8F5E9;border-radius:12px;padding:10px;margin-top:10px;position:relative;height:80px;overflow:hidden;text-align:left}
+.racer{position:absolute;font-size:30px;transition:.15s}
+.towerArea{background:#2E7D32;border-radius:12px;padding:10px;margin-top:10px;position:relative;height:140px;overflow:hidden}
+.musuh{position:absolute;font-size:30px;cursor:pointer}
+.dinoArea{background:#FFF3E0;border-radius:12px;height:120px;position:relative;overflow:hidden;margin-top:10px;border:2px solid #FF9800}
+.dinoChar{position:absolute;bottom:8px;left:20px;font-size:36px;transition:.15s}
+.obstacle{position:absolute;bottom:8px;font-size:26px}
+.flappyArea{background:linear-gradient(#4FC3F7,#B3E5FC);border-radius:12px;height:200px;position:relative;overflow:hidden;margin-top:10px}
+.flappyBird{position:absolute;left:50px;font-size:32px;transition:.15s}
+.pipe{position:absolute;width:50px;background:#2E7D32;border:2px solid #1B5E20}
+.snakeArea{background:#1B5E20;border-radius:12px;height:200px;position:relative;overflow:hidden;margin-top:10px;color:white}
+.snakeCell{position:absolute;font-size:20px}
+.moleGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.moleHole{background:#8D6E63;border-radius:50%;height:70px;display:flex;align-items:center;justify-content:center;font-size:32px;cursor:pointer;overflow:hidden}
+.moleHole.active{background:#FFEB3B}
+.floating{position:fixed;font-weight:bold;color:#FFD700;pointer-events:none;animation:floatUp .8s forwards;z-index:99;font-size:24px;text-shadow:0 0 8px black}
+.colorBtn{width:18%;display:inline-block;padding:9px 0;border-radius:10px;color:white;font-size:11px}
+.papan{font-size:13px;background:#FFF8E1;padding:8px;border-radius:10px;margin-top:6px;text-align:left;color:#222}
+</style>
+</head>
+<body>
+<h1 style="text-shadow:0 0 20px black">🪙 KLIK KOIN V21</h1>
+<p style="font-weight:bold">10 GAME! • GT 30 EDITION • by Reka Game</p>
+<p style="background:#FF5722;display:inline-block;padding:5px 12px;border-radius:20px;font-weight:bold">🇮🇩 SEASON KEMERDEKAAN! • Mode GT: <b id="gtStatus">OFF</b></p>
+<div class="card">
+<div style="display:flex;gap:6px"><button onclick="toggleSuara()" id="btnSuara" style="width:48%">🔊 Suara: ON</button><button onclick="toggleGT()" id="btnGT" style="width:48%;background:#FF5722">⚡ Mode GT: OFF</button></div>
+<p style="margin:10px 0"><span id="bingkaiNow">✨</span> <span id="avatarNow">🦊</span> <b id="namaPlayer">Player</b> | 💎 <b id="gems">0</b> | Rebirth: <b id="rebirthCount">0</b>x (x<span id="rebirthMult">1</span>)</p>
+<p>Rank: <b id="rankText">Bronze</b> | Lv: <b id="charLevel">1</b> | Chapter: <b id="chapterNow">1</b>/5</p>
+<p>Warna: <button class="colorBtn" style="background:#E91E63" onclick="gantiWarna('pink')">Pink</button> <button class="colorBtn" style="background:#2196F3" onclick="gantiWarna('biru')">Biru</button> <button class="colorBtn" style="background:#4CAF50" onclick="gantiWarna('hijau')">Hijau</button> <button class="colorBtn" style="background:#7B1FA2" onclick="gantiWarna('ungu')">Ungu</button> <button class="colorBtn" style="background:#111" onclick="gantiWarna('hitam')">Hitam</button></p>
+<p>Avatar: <button class="avatarBtn active" onclick="pilihAvatar('🦊',this)">🦊</button> <button class="avatarBtn" onclick="pilihAvatar('🐼',this)">🐼</button> <button class="avatarBtn" onclick="pilihAvatar('🦁',this)">🦁</button> <button class="avatarBtn" onclick="pilihAvatar('👽',this)">👽</button></p>
+<input id="inputNama" placeholder="Isi nama kamu" style="margin-top:8px">
+<button onclick="setNama()" style="background:#7B1FA2">Simpan Nama</button>
+<input id="inputClan" placeholder="Nama Clan" style="margin-top:8px">
+<button onclick="setClan()" style="background:#00897B">Gabung Clan</button>
+<h1 id="koinCount" style="font-size:36px;margin:8px 0">0 🪙</h1>
+<p>Per Klik: <b id="perKlik">1</b> | Combo: <b id="comboText">x1 🔥</b> | Waktu: <b id="timer">30</b> | Kota: +<b id="kotaIncome">0</b>/detik</p>
+<div>
+<button class="tabBtn active" id="tabKlik" onclick="gantiTab('klik')">🖱️ Klik</button>
+<button class="tabBtn" id="tabTangkap" onclick="gantiTab('tangkap')">🎮 Tangkap</button>
+<button class="tabBtn" id="tabTebak" onclick="gantiTab('tebak')">🔢 Tebak</button>
+<button class="tabBtn" id="tabMemory" onclick="gantiTab('memory')">🧠 Memory</button>
+<button class="tabBtn" id="tabBalap" onclick="gantiTab('balap')">🏁 Balap</button>
+<button class="tabBtn" id="tabTower" onclick="gantiTab('tower')">🏰 Tower</button>
+<button class="tabBtn" id="tabDino" onclick="gantiTab('dino')">🦖 Dino</button>
+<button class="tabBtn" id="tabFlappy" onclick="gantiTab('flappy')">🐦 Flappy</button>
+<button class="tabBtn" id="tabSnake" onclick="gantiTab('snake')">🐍 Snake</button>
+<button class="tabBtn" id="tabMole" onclick="gantiTab('mole')">🐹 Pukul Tikus</button>
+</div>
+<div id="areaKlik">
+<div style="margin:8px 0"><span id="koin" onclick="klik(event)">🪙</span></div>
+<div id="koinEmas" onclick="klikEmas()" style="display:none;font-size:55px;cursor:pointer;animation:bounce .5s infinite">🌟 +100!</div>
+<p id="pesan">Pencet MULAI! Klik 30x panggil BOSS!</p>
+<button onclick="mulaiGame()" style="background:#FF5722">▶️ MULAI GAME KLIK</button>
+</div>
+<div id="areaTangkap" style="display:none">
+<p>Tangkap koin jatuh, jangan kena 💣!</p>
+<button onclick="mulaiTangkap()" style="background:#2196F3">🎮 MULAI TANGKAP</button>
+<div id="gameArea"></div>
+<p>Skor: <b id="skorTangkap">0</b> | Nyawa: <b id="nyawa">3</b></p>
+</div>
+<div id="areaTebak" style="display:none">
+<p>Tebak 1-10, bener +300!</p>
+<p>Sisa: <b id="sisaTebak">3</b></p>
+<input id="inputTebak" type="number" placeholder="Angka 1-10">
+<button onclick="tebakAngka()" style="background:#9C27B0">🔢 TEBAK!</button>
+<p id="tebakHasil"></p>
+</div>
+<div id="areaMemory" style="display:none">
+<p>Buka 2 kartu sama! Selesai +500!</p>
+<button onclick="mulaiMemory()" style="background:#7B1FA2">🧠 MULAI MEMORY</button>
+<div class="memoryGrid" id="memoryGrid"></div>
+<p>Pasangan: <b id="memoryPasangan">0</b>/4</p>
+</div>
+<div id="areaBalap" style="display:none">
+<p>Pencet GAS secepatnya!</p>
+<div class="raceTrack"><div class="racer" id="racerKamu" style="top:6px;left:0">🦊</div><div class="racer" id="racerMusuh" style="top:40px;left:0">🤖</div></div>
+<p>Kamu: <b id="posKamu">0</b>% | Musuh: <b id="posMusuh">0</b>%</p>
+<button onclick="mulaiBalap()" style="background:#FF5722">🏁 MULAI BALAP</button>
+<button onclick="gasBalap()" style="background:#FFC107;color:black;font-size:18px">💨 GAS!!!</button>
+<p id="balapHasil"></p>
+</div>
+<div id="areaTower" style="display:none">
+<p>Klik musuh sebelum sampe menara! Tahan 60 detik +1000!</p>
+<div class="towerArea" id="towerArea"><div style="position:absolute;right:5px;top:40px;font-size:34px">🏰</div><div style="position:absolute;left:5px;top:5px;color:white;font-weight:bold">HP: <span id="towerHP">100</span> | Waktu: <span id="towerTimer">60</span> | Kill: <span id="towerKill">0</span></div></div>
+<button onclick="mulaiTower()" style="background:#2E7D32">🏰 MULAI JAGA MENARA</button>
+<p id="towerHasil"></p>
+</div>
+<div id="areaDino" style="display:none">
+<p>Pencet LOMPAT biar gak nabrak 🌵! Tahan 30 detik +1000!</p>
+<div class="dinoArea" id="dinoArea"><div class="dinoChar" id="dinoChar">🦖</div><div style="position:absolute;bottom:5px;right:8px;font-weight:bold">Skor: <span id="dinoSkor">0</span> | <span id="dinoTimer">30</span>s</div></div>
+<button onclick="mulaiDino()" style="background:#FF9800">🦖 MULAI DINO</button>
+<button onclick="lompatDino()" style="background:#4CAF50;font-size:18px">⬆️ LOMPAT!!!</button>
+<p id="dinoHasil"></p>
+</div>
+<div id="areaFlappy" style="display:none">
+<p>🐦 FLAPPY! Pencet TERBANG biar gak kena pipa! Lewatin 5 pipa +800!</p>
+<div class="flappyArea" id="flappyArea"><div class="flappyBird" id="flappyBird" style="top:80px">🪙</div><div style="position:absolute;top:5px;right:8px;font-weight:bold">Skor: <span id="flappySkor">0</span></div></div>
+<button onclick="mulaiFlappy()" style="background:#00B0FF">🐦 MULAI FLAPPY</button>
+<button onclick="terbangFlappy()" style="background:#FFC107;color:black;font-size:18px">⬆️ TERBANG!!!</button>
+<p id="flappyHasil"></p>
+</div>
+<div id="areaSnake" style="display:none">
+<p>🐍 SNAKE! Makan 🪙 biar panjang! Makan 5x +500!</p>
+<div class="snakeArea" id="snakeArea"><div style="padding:6px">Skor: <b id="snakeSkor">0</b> | Panjang: <b id="snakePanjang">1</b></div><div id="snakeBoard" style="position:relative;height:160px"></div></div>
+<button onclick="mulaiSnake()" style="background:#2E7D32">🐍 MULAI SNAKE</button>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px"><button onclick="gerakSnake('up')" style="grid-column:2">⬆️</button><button onclick="gerakSnake('left')">⬅️</button><button onclick="gerakSnake('down')">⬇️</button><button onclick="gerakSnake('right')">➡️</button></div>
+<p id="snakeHasil"></p>
+</div>
+<div id="areaMole" style="display:none">
+<p>🐹 PUKUL TIKUS! Tikusnya nongol random, pukul secepatnya! Pukul 10x dalam 30 detik dapet +1000!</p>
+<p>Tikus Terpukul: <b id="moleSkor">0</b>/10 | Waktu: <b id="moleTimer">30</b>s | Miss: <b id="moleMiss">0</b></p>
+<div class="moleGrid" id="moleGrid"></div>
+<button onclick="mulaiMole()" style="background:#8D6E63">🐹 MULAI PUKUL TIKUS!</button>
+<p id="moleHasil"></p>
+</div>
+<button onclick="klaimHarian()" style="background:#43A047">🎁 Hadiah Harian</button>
+<button onclick="shareSkor()" style="background:#25D366">📤 Share Skor</button>
+</div>
+<div class="card" id="bossCard" style="display:none;border:3px solid red">
+<h2 style="color:red">👹 BOSS GALAXY! Chapter <span id="chapterBoss">1</span></h2>
+<div id="boss" onclick="serangBoss()" style="font-size:95px;cursor:pointer;animation:bounce .4s infinite">👹</div>
+<div style="background:#eee;height:20px;border-radius:20px;overflow:hidden"><div id="bossHPBar" style="background:linear-gradient(90deg,#FF5722,#FFC107);height:100%;width:100%"></div></div>
+<p>HP: <b id="bossHP">100</b> | Waktu: <b id="bossTimer">20</b>s</p>
+<button onclick="lanjutCerita()" style="background:#673AB7">📚 LANJUT CERITA</button>
+</div>
+<div class="card">
+<h3>👑 REBIRTH + 🏙️ KOTA + 🧪 CRAFTING + 💎 PASAR</h3>
+<p>Rebirth: <b id="rebirthCount2">0</b>x | Bonus x<b id="rebirthMult2">1</b> | Kota: <b id="kotaList">Belum ada</b></p>
+<button onclick="doRebirth()" style="background:#7C4DFF">👑 REBIRTH! (Butuh 100.000 Koin - Per Klik x10 Selamanya!)</button>
+<div class="box">🏠 Rumah - 500 - +1/detik <button onclick="beliBangunan('Rumah 🏠',500,1)">Beli</button></div>
+<div class="box">🏪 Toko - 2000 - +5/detik <button onclick="beliBangunan('Toko 🏪',2000,5)">Beli</button></div>
+<div class="box">🏰 Istana - 10000 - +50/detik <button onclick="beliBangunan('Istana 🏰',10000,50)">Beli</button></div>
+<div class="box">🥈 Craft Perak (300) <button onclick="craft('perak')">Craft</button> | 🥇 Emas (3 Perak) <button onclick="craft('emas')">Craft</button> | 👑 Dewa (3 Emas) <button onclick="craft('dewa')">Craft</button></div>
+<div class="box">💎 JUAL Mahkota Dewa - 20.000 Koin! <button onclick="jualDewa()">JUAL DEWA</button></div>
+<p>Perak: <b id="invPerak">0</b> | Emas: <b id="invEmas">0</b> | Dewa: <b id="invDewa">0</b></p>
+</div>
+<div class="card">
+<h3>🥚 TELUR + 🎡 RODA + ⛏️ TAMBANG + 🎁 BOX + 🏆 TURNAMEN</h3>
+<div style="font-size:55px;cursor:pointer" onclick="bukaTelur()" id="telur">🥚</div>
+<p id="telurHasil">Pencet telur!</p>
+<button onclick="bukaTelur()" style="background:#FF9800">🥚 BUKA TELUR GRATIS</button>
+<div style="font-size:55px;margin-top:8px" id="wheel">🎡</div>
+<p id="wheelHasil">Putar roda gratis!</p>
+<button onclick="putarWheel()" style="background:#FF9800">🎡 PUTAR RODA GRATIS</button>
+<p id="tambangInfo" style="margin-top:8px">Tambang siap digali!</p>
+<button onclick="galiTambang()" style="background:#795548">⛏️ GALI TAMBANG</button>
+<div style="font-size:55px;margin-top:8px;cursor:pointer" onclick="bukaBox()" id="box">🎁</div>
+<p id="boxHasil">Pencet box!</p>
+<button onclick="bukaBox()" style="background:#FF9800">🎁 BUKA BOX GRATIS</button>
+<p>Klik hari ini: <b id="klikHariIni">0</b> | Turnamen 500 klik = +10.000!</p>
+<button onclick="klaimTurnamen()" style="background:#FF5722">🏆 KLAIM TURNAMEN</button>
+</div>
+<div class="card">
+<h3>👥 REFERRAL + 🎁 KADO + 💰 TOP UP + 🎁 KODE MISTERI</h3>
+<p>Kode kamu: <b id="kodeRefKu">REKA123</b> | Clan: <b id="clanName">-</b></p>
+<input id="inputRef" placeholder="Kode temen kamu">
+<button onclick="pakaiRef()" style="background:#00897B">🎁 PAKAI KODE TEMEN (+200)</button>
+<button onclick="shareRef()" style="background:#25D366">📤 Share Kode Aku</button>
+<p id="refHasil"></p>
+<input id="inputKado" placeholder="Nama temen buat kirim kado" style="margin-top:8px">
+<button onclick="kirimKado()" style="background:#E91E63">🎁 KIRIM KADO 100 KOIN (+50)</button>
+<p id="kadoHasil"></p>
+<div class="box"><b>Hemat 5rb = 1000 Koin</b><button onclick="topupWA('Paket Hemat 5rb')" style="background:#25D366">💬 Beli via WA - 5rb</button></div>
+<div class="box"><b>Sultan 10rb = 5000 Koin + Skin 🌈</b><button onclick="topupWA('Paket Sultan 10rb')" style="background:#E91E63">💬 Beli via WA - 10rb</button></div>
+<input id="kodeTopup" placeholder="Kode dari admin, contoh: HEMAT5" style="margin-top:8px">
+<button onclick="tukarKode()" style="background:#1565C0">✅ TUKAR KODE</button>
+<p id="kodeHasil"></p>
+<input id="kodeMisteri" placeholder="MERDEKA45" style="margin-top:8px">
+<button onclick="tukarMisteri()" style="background:#D32F2F">🇮🇩 TUKAR KODE MISTERI (+4500)</button>
+<p id="misteriHasil"></p>
+</div>
+<div class="card"><h3>🏆 LEADERBOARD</h3><ol id="leaderboard"></ol><p id="best">Belum ada skor</p><p>Total Klik: <b id="statKlik">0</b> | Total Koin: <b id="statKoin">0</b></p></div>
+<script>
+let koin=parseInt(localStorage.getItem('koinTotal')||0);
+let gems=parseInt(localStorage.getItem('gems')||0);
+let perKlik=1,waktu=30,main=false,combo=1,comboCount=0,suaraOn=true,gtMode=false;
+let klikTotal=parseInt(localStorage.getItem('klikTotal')||0);
+let totalKoinDidapet=parseInt(localStorage.getItem('totalKoinDidapet')||0);
+let charLevel=parseInt(localStorage.getItem('charLevel')||1),charXP=parseInt(localStorage.getItem('charXP')||0);
+let chapter=parseInt(localStorage.getItem('chapter')||1);
+let rebirthCount=parseInt(localStorage.getItem('rebirthCount')||0);
+let kotaList=JSON.parse(localStorage.getItem('kotaList')||'[]'),kotaIncome=parseInt(localStorage.getItem('kotaIncome')||0);
+let petPerDetik=parseInt(localStorage.getItem('petPerDetik')||0),petList=localStorage.getItem('petList')||'';
+let invPerak=parseInt(localStorage.getItem('invPerak')||0),invEmas=parseInt(localStorage.getItem('invEmas')||0),invDewa=parseInt(localStorage.getItem('invDewa')||0);
+let angkaRahasia=Math.floor(Math.random()*10)+1,sisaTebak=3;
+let bossHP=100,bossTimer=20,bossAktif=false,totalKlikGame=0,bossInterval,timerInterval,comboTimer;
+let skorTangkap=0,nyawa=3,tangkapAktif=false,tangkapInterval;
+let memoryFirst=null,memoryPasangan=0,memoryLock=false;
+let balapAktif=false,posKamu=0,posMusuh=0,balapInterval;
+let towerAktif=false,towerHP=100,towerTimer=60,towerKill=0,towerInterval,towerSpawnInterval;
+let dinoAktif=false,dinoSkor=0,dinoTimer=30,dinoInterval,dinoObsInterval,dinoJump=false;
+let flappyAktif=false,flappyY=80,flappySkor=0,flappyInterval;
+let snakeAktif=false,snakeX=5,snakeY=5,snakeDir='right',snakeBody=[[5,5]],snakeFood=[8,8],snakeSkor=0,snakeInterval;
+let moleAktif=false,moleSkor=0,moleTimer=30,moleMiss=0,moleInterval,moleSpawnInterval,moleCurrent=-1;
+let nomorWA='6285385844198';
+let kodeKu=localStorage.getItem('kodeKu')||'REKA'+Math.floor(Math.random()*900+100);localStorage.setItem('kodeKu',kodeKu);
+let avatar=localStorage.getItem('avatar')||'🦊',bingkai=localStorage.getItem('bingkai')||'✨';
+function playBeep(f=800){if(!suaraOn)return;try{let a=new AudioContext();let o=a.createOscillator();o.connect(a.destination);o.frequency.value=f;o.start();setTimeout(()=>o.stop(),70);}catch(e){}}
+function showFloat(t,x,y){let d=document.createElement('div');d.className='floating';d.innerText=t;d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),800);}
+function rebirthMult(){return Math.pow(10,rebirthCount);}
+function getRank(){if(koin>=50000)return 'Master';if(koin>=20000)return 'Diamond';if(koin>=10000)return 'Platinum';if(koin>=5000)return 'Gold';if(koin>=1000)return 'Silver';return 'Bronze';}
+function addKoin(j){koin+=j;totalKoinDidapet+=j;charXP+=Math.floor(j/20);if(charXP>=100){charXP=0;charLevel++;perKlik++;alert('KARAKTER NAIK LEVEL '+charLevel+'! Per Klik +'+perKlik);}localStorage.setItem('charLevel',charLevel);localStorage.setItem('charXP',charXP);localStorage.setItem('totalKoinDidapet',totalKoinDidapet);}
+function gantiWarna(w){let m={pink:'linear-gradient(135deg,#FF0080,#FF8C00)',biru:'linear-gradient(135deg,#00B0FF,#00E676)',hijau:'linear-gradient(135deg,#43A047,#8BC34A)',ungu:'linear-gradient(135deg,#7C4DFF,#FF0080)',hitam:'linear-gradient(135deg,#111,#333)'};document.body.style.background=m[w];}
+function toggleSuara(){suaraOn=!suaraOn;document.getElementById('btnSuara').innerText=suaraOn?'🔊 Suara: ON':'🔇 Suara: OFF';}
+function toggleGT(){gtMode=!gtMode;document.getElementById('gtStatus').innerText=gtMode?'ON - 144Hz!':'OFF';document.getElementById('btnGT').innerText=gtMode?'⚡ Mode GT: ON':'⚡ Mode GT: OFF';alert(gtMode?'Mode GT AKTIF! Lebih mulus buat GT 30 kamu!':'Mode GT mati.');}
+function pilihAvatar(a,btn){avatar=a;localStorage.setItem('avatar',a);document.querySelectorAll('.avatarBtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');update();}
+function update(){
+document.getElementById('koinCount').innerText=koin+' 🪙';
+document.getElementById('gems').innerText=gems;
+document.getElementById('perKlik').innerText=perKlik*rebirthMult();
+document.getElementById('timer').innerText=waktu;
+document.getElementById('comboText').innerText='x'+combo+' 🔥';
+document.getElementById('charLevel').innerText=charLevel;
+document.getElementById('chapterNow').innerText=chapter;
+document.getElementById('chapterBoss').innerText=chapter;
+document.getElementById('kotaIncome').innerText=kotaIncome+petPerDetik;
+document.getElementById('kotaList').innerText=kotaList.join(', ')||'Belum ada';
+document.getElementById('invPerak').innerText=invPerak;
+document.getElementById('invEmas').innerText=invEmas;
+document.getElementById('invDewa').innerText=invDewa;
+document.getElementById('rankText').innerText=getRank();
+document.getElementById('rebirthCount').innerText=rebirthCount;
+document.getElementById('rebirthCount2').innerText=rebirthCount;
+document.getElementById('rebirthMult').innerText=rebirthMult();
+document.getElementById('rebirthMult2').innerText=rebirthMult();
+document.getElementById('statKlik').innerText=klikTotal;
+document.getElementById('statKoin').innerText=totalKoinDidapet;
+document.getElementById('kodeRefKu').innerText=kodeKu;
+document.getElementById('clanName').innerText=localStorage.getItem('clan')||'-';
+document.getElementById('avatarNow').innerText=avatar;
+document.getElementById('bingkaiNow').innerText=bingkai;
+document.getElementById('klikHariIni').innerText=localStorage.getItem('klikHariIni')||0;
+localStorage.setItem('koinTotal',koin);localStorage.setItem('gems',gems);localStorage.setItem('klikTotal',klikTotal);localStorage.setItem('kotaList',JSON.stringify(kotaList));localStorage.setItem('kotaIncome',kotaIncome);localStorage.setItem('chapter',chapter);localStorage.setItem('petPerDetik',petPerDetik);localStorage.setItem('petList',petList);localStorage.setItem('invPerak',invPerak);localStorage.setItem('invEmas',invEmas);localStorage.setItem('invDewa',invDewa);localStorage.setItem('rebirthCount',rebirthCount);
+tampilBoard();
+}
+function setNama(){let n=document.getElementById('inputNama').value;if(!n)return alert('Isi nama dulu');localStorage.setItem('namaPlayer',n);document.getElementById('namaPlayer').innerText=n;alert('Halo '+n);}
+function setClan(){let c=document.getElementById('inputClan').value;if(!c)return alert('Isi nama clan dulu');localStorage.setItem('clan',c);update();alert('Masuk Clan '+c);}
+function gantiTab(t){['klik','tangkap','tebak','memory','balap','tower','dino','flappy','snake','mole'].forEach(x=>{let id='tab'+x.charAt(0).toUpperCase()+x.slice(1);let el=document.getElementById(id);if(el)el.className='tabBtn '+(t==x?'active':'');let ar=document.getElementById('area'+x.charAt(0).toUpperCase()+x.slice(1));if(ar)ar.style.display=t==x?'block':'none';});}
+function mulaiGame(){if(main)return;main=true;waktu=30;combo=1;comboCount=0;totalKlikGame=0;update();document.getElementById('pesan').innerText='GAS! Klik terus!';timerInterval=setInterval(()=>{waktu--;update();if(waktu<=0){clearInterval(timerInterval);main=false;document.getElementById('pesan').innerText='HABIS! Total: '+koin;simpanSkor();}},1000);}
+function klik(e){if(!main){alert('Pencet MULAI dulu!');return;}comboCount++;klikTotal++;let today=new Date().toDateString();if(localStorage.getItem('klikHari')!=today){localStorage.setItem('klikHari',today);localStorage.setItem('klikHariIni','0');}localStorage.setItem('klikHariIni',parseInt(localStorage.getItem('klikHariIni')||0)+1);totalKlikGame++;if(comboCount>=10)combo=2;if(comboCount>=25)combo=3;if(comboCount>=50)combo=5;let dapat=perKlik*combo*rebirthMult();addKoin(dapat);playBeep(700+combo*100);if(e)showFloat('+'+dapat,e.clientX,e.clientY);update();clearTimeout(comboTimer);comboTimer=setTimeout(()=>{combo=1;comboCount=0;update();},2000);if(totalKlikGame>=30&&!bossAktif)munculBoss();}
+function klikEmas(){addKoin(100*rebirthMult());playBeep(1200);document.getElementById('koinEmas').style.display='none';update();}
+function munculBoss(){bossAktif=true;bossHP=100;bossTimer=20;document.getElementById('bossCard').style.display='block';bossInterval=setInterval(()=>{bossTimer--;document.getElementById('bossTimer').innerText=bossTimer;if(bossTimer<=0){clearInterval(bossInterval);bossAktif=false;document.getElementById('bossCard').style.display='none';totalKlikGame=0;}},1000);}
+function serangBoss(){if(!bossAktif)return;bossHP-=5;playBeep(400);document.getElementById('bossHP').innerText=bossHP;document.getElementById('bossHPBar').style.width=bossHP+'%';if(bossHP<=0){clearInterval(bossInterval);bossAktif=false;document.getElementById('bossCard').style.display='none';addKoin(1000*rebirthMult());localStorage.setItem('bossKalah','1');playBeep(1500);update();alert('BOSS KALAH! +'+(1000*rebirthMult())+'!');}}
+function lanjutCerita(){if(localStorage.getItem('bossKalah')!='1')return alert('Kalahkan Boss dulu!');if(chapter>=5)return alert('Udah tamat! Kamu Legenda!');chapter++;localStorage.setItem('bossKalah','0');update();alert('Lanjut ke Chapter '+chapter+'!');}
+function doRebirth(){if(koin<100000)return alert('Butuh 100.000 koin buat Rebirth! Kamu baru '+koin);koin=0;rebirthCount++;update();alert('👑 REBIRTH KE-'+rebirthCount+'! Per Klik sekarang x'+rebirthMult()+' SELAMANYA!');}
+function beliBangunan(nama,harga,income){if(koin<harga)return alert('Koin kurang! Butuh '+harga);koin-=harga;kotaList.push(nama);kotaIncome+=income;update();alert('Beli '+nama+'! +'+income+'/detik!');}
+function craft(t){if(t=='perak'){if(koin<300)return alert('Butuh 300 koin!');koin-=300;invPerak++;alert('Craft Perak!');}if(t=='emas'){if(invPerak<3)return alert('Butuh 3 Perak!');invPerak-=3;invEmas++;alert('Craft Emas!');}if(t=='dewa'){if(invEmas<3)return alert('Butuh 3 Emas!');invEmas-=3;invDewa++;alert('Craft Mahkota Dewa!');}update();}
+function jualDewa(){if(invDewa<1)return alert('Gak punya Mahkota Dewa! Craft dulu!');invDewa--;addKoin(20000);update();alert('Mahkota Dewa terjual! +20.000!');}
+function mulaiTangkap(){if(tangkapAktif)return;tangkapAktif=true;skorTangkap=0;nyawa=3;document.getElementById('gameArea').style.display='block';document.getElementById('skorTangkap').innerText=0;document.getElementById('nyawa').innerText=3;tangkapInterval=setInterval(()=>{if(!tangkapAktif)return;let area=document.getElementById('gameArea');let el=document.createElement('div');el.className='koinJatuh';el.innerText=Math.random()<0.8?'🪙':'💣';el.style.left=Math.floor(Math.random()*85)+'%';el.style.top='0px';el.onclick=()=>{if(el.innerText=='💣'){nyawa--;playBeep(200);document.getElementById('nyawa').innerText=nyawa;if(nyawa<=0)selesaiTangkap();}else{skorTangkap++;addKoin(10*rebirthMult());playBeep(900);document.getElementById('skorTangkap').innerText=skorTangkap;update();}el.remove();};area.appendChild(el);let top=0;let mv=setInterval(()=>{top+=4;el.style.top=top+'px';if(top>240){clearInterval(mv);if(el.parentNode){el.remove();if(el.innerText=='🪙'){nyawa--;document.getElementById('nyawa').innerText=nyawa;if(nyawa<=0)selesaiTangkap();}}}},30);},800);}
+function selesaiTangkap(){tangkapAktif=false;clearInterval(tangkapInterval);document.getElementById('gameArea').innerHTML='';document.getElementById('gameArea').style.display='none';alert('Tangkap selesai! Skor: '+skorTangkap);update();simpanSkor();}
+function tebakAngka(){let t=parseInt(document.getElementById('inputTebak').value);if(!t||t<1||t>10)return alert('Masukin 1-10!');sisaTebak--;document.getElementById('sisaTebak').innerText=sisaTebak;if(t==angkaRahasia){addKoin(300*rebirthMult());update();document.getElementById('tebakHasil').innerText='BENER! +'+(300*rebirthMult())+'!';angkaRahasia=Math.floor(Math.random()*10)+1;sisaTebak=3;}else if(sisaTebak<=0){document.getElementById('tebakHasil').innerText='Habis! Angkanya '+angkaRahasia;angkaRahasia=Math.floor(Math.random()*10)+1;sisaTebak=3;}else{document.getElementById('tebakHasil').innerText='Salah! '+(t<angkaRahasia?'Lebih gede':'Lebih kecil')+' • Sisa '+sisaTebak;}}
+function mulaiMemory(){let em=['🍎','🍎','🍌','🍌','🍇','🍇','🍓','🍓'];em.sort(()=>Math.random()-0.5);memoryFirst=null;memoryPasangan=0;memoryLock=false;document.getElementById('memoryPasangan').innerText=0;let grid=document.getElementById('memoryGrid');grid.innerHTML='';em.forEach(emo=>{let d=document.createElement('div');d.className='memoryCard';d.innerText='?';d.dataset.emo=emo;d.onclick=()=>{if(memoryLock||d.classList.contains('open'))return;d.classList.add('open');d.innerText=emo;playBeep(800);if(!memoryFirst){memoryFirst=d;}else{if(memoryFirst.dataset.emo==emo){memoryPasangan++;document.getElementById('memoryPasangan').innerText=memoryPasangan;memoryFirst=null;playBeep(1200);if(memoryPasangan>=4){addKoin(500*rebirthMult());update();alert('MEMORY SELESAI! +'+(500*rebirthMult())+'!');}}else{memoryLock=true;let tmp=memoryFirst;memoryFirst=null;setTimeout(()=>{d.classList.remove('open');d.innerText='?';tmp.classList.remove('open');tmp.innerText='?';memoryLock=false;},600);}}};grid.appendChild(d);});}
+function mulaiBalap(){if(balapAktif)return;balapAktif=true;posKamu=0;posMusuh=0;document.getElementById('balapHasil').innerText='GAS! Pencet GAS!';balapInterval=setInterval(()=>{if(!balapAktif)return;posMusuh+=Math.random()*3+1;document.getElementById('posMusuh').innerText=Math.floor(posMusuh);document.getElementById('racerMusuh').style.left=Math.min(posMusuh,85)+'%';if(posMusuh>=100)selesaiBalap(false);},200);}
+function gasBalap(){if(!balapAktif)return alert('Pencet MULAI BALAP dulu!');posKamu+=Math.random()*4+2;playBeep(900);document.getElementById('posKamu').innerText=Math.floor(posKamu);document.getElementById('racerKamu').style.left=Math.min(posKamu,85)+'%';if(posKamu>=100)selesaiBalap(true);}
+function selesaiBalap(m){balapAktif=false;clearInterval(balapInterval);if(m){addKoin(800*rebirthMult());document.getElementById('balapHasil').innerText='MENANG! +'+(800*rebirthMult())+'!';}else{document.getElementById('balapHasil').innerText='Kalah! Coba lagi!';}update();simpanSkor();}
+function mulaiTower(){if(towerAktif)return;towerAktif=true;towerHP=100;towerTimer=60;towerKill=0;document.getElementById('towerHasil').innerText='Musuh dateng! Klik musuhnya!';document.getElementById('towerHP').innerText=100;document.getElementById('towerTimer').innerText=60;document.getElementById('towerKill').innerText=0;towerInterval=setInterval(()=>{towerTimer--;document.getElementById('towerTimer').innerText=towerTimer;if(towerTimer<=0)selesaiTower(true);},1000);towerSpawnInterval=setInterval(()=>{if(!towerAktif)return;let area=document.getElementById('towerArea');let el=document.createElement('div');el.className='musuh';el.innerText='👹';el.style.left='0px';el.style.top=Math.floor(Math.random()*100+20)+'px';area.appendChild(el);let pos=0;let mv=setInterval(()=>{if(!towerAktif){clearInterval(mv);return;}pos+=3;el.style.left=pos+'px';if(pos>area.offsetWidth-60){clearInterval(mv);el.remove();towerHP-=20;document.getElementById('towerHP').innerText=towerHP;playBeep(200);if(towerHP<=0)selesaiTower(false);}},50);el.onclick=()=>{clearInterval(mv);el.remove();towerKill++;document.getElementById('towerKill').innerText=towerKill;addKoin(20*rebirthMult());playBeep(900);update();};},1200);}
+function selesaiTower(m){towerAktif=false;clearInterval(towerInterval);clearInterval(towerSpawnInterval);document.getElementById('towerArea').querySelectorAll('.musuh').forEach(e=>e.remove());if(m){addKoin(1000*rebirthMult());document.getElementById('towerHasil').innerText='MENARA BERHASIL! +'+(1000*rebirthMult())+'!';}else{document.getElementById('towerHasil').innerText='Menara jebol! Coba lagi!';}update();simpanSkor();}
+function mulaiDino(){if(dinoAktif)return;dinoAktif=true;dinoSkor=0;dinoTimer=30;dinoJump=false;document.getElementById('dinoHasil').innerText='Lari! Pencet LOMPAT kalau ada kaktus!';document.getElementById('dinoSkor').innerText=0;document.getElementById('dinoTimer').innerText=30;document.getElementById('dinoArea').querySelectorAll('.obstacle').forEach(e=>e.remove());dinoInterval=setInterval(()=>{dinoTimer--;dinoSkor+=2;document.getElementById('dinoTimer').innerText=dinoTimer;document.getElementById('dinoSkor').innerText=dinoSkor;if(dinoTimer<=0)selesaiDino(true);},1000);dinoObsInterval=setInterval(()=>{if(!dinoAktif)return;let area=document.getElementById('dinoArea');let el=document.createElement('div');el.className='obstacle';el.innerText='🌵';el.style.right='0px';area.appendChild(el);let pos=0;let mv=setInterval(()=>{if(!dinoAktif){clearInterval(mv);return;}pos+=8;el.style.right=pos+'px';let obsRight=area.offsetWidth-pos;if(obsRight<70&&obsRight>10&&!dinoJump){clearInterval(mv);el.remove();selesaiDino(false);return;}if(pos>area.offsetWidth+50){clearInterval(mv);el.remove();}},30);},1500);}
+function lompatDino(){if(!dinoAktif)return alert('Pencet MULAI DINO dulu!');if(dinoJump)return;dinoJump=true;playBeep(1000);let c=document.getElementById('dinoChar');c.style.bottom='70px';setTimeout(()=>{c.style.bottom='8px';dinoJump=false;},600);}
+function selesaiDino(m){dinoAktif=false;clearInterval(dinoInterval);clearInterval(dinoObsInterval);document.getElementById('dinoArea').querySelectorAll('.obstacle').forEach(e=>e.remove());if(m){addKoin(1000*rebirthMult());document.getElementById('dinoHasil').innerText='DINO BERHASIL 30 DETIK! +'+(1000*rebirthMult())+'!';}else{document.getElementById('dinoHasil').innerText='Nabrak kaktus! Skor: '+dinoSkor+'. Coba lagi!';}update();simpanSkor();}
+function mulaiFlappy(){if(flappyAktif)return;flappyAktif=true;flappyY=80;flappySkor=0;document.getElementById('flappyHasil').innerText='Terbang! Jangan kena pipa!';document.getElementById('flappySkor').innerText=0;document.getElementById('flappyArea').querySelectorAll('.pipe').forEach(e=>e.remove());flappyInterval=setInterval(()=>{if(!flappyAktif)return;flappyY+=6;document.getElementById('flappyBird').style.top=flappyY+'px';if(flappyY>180||flappyY<0){selesaiFlappy(false);}let pipes=document.getElementById('flappyArea').querySelectorAll('.pipe');pipes.forEach(p=>{let left=parseInt(p.style.left||'400');left-=8;p.style.left=left+'px';if(left<80&&left>40){let top=parseInt(p.dataset.top);let h=parseInt(p.dataset.h);if(flappyY<top||flappyY>top+h){selesaiFlappy(false);}}if(left<-50){p.remove();flappySkor++;document.getElementById('flappySkor').innerText=flappySkor;if(flappySkor>=5)selesaiFlappy(true);}});if(Math.random()<0.02){let gapTop=Math.floor(Math.random()*70+20);let gapH=90;let area=document.getElementById('flappyArea');let p1=document.createElement('div');p1.className='pipe';p1.style.left='400px';p1.style.top='0px';p1.style.height=gapTop+'px';p1.dataset.top=0;p1.dataset.h=gapTop;area.appendChild(p1);let p2=document.createElement('div');p2.className='pipe';p2.style.left='400px';p2.style.top=(gapTop+gapH)+'px';p2.style.height=(200-gapTop-gapH)+'px';p2.dataset.top=gapTop+gapH;p2.dataset.h=200-gapTop-gapH;area.appendChild(p2);}},50);}
+function terbangFlappy(){if(!flappyAktif)return alert('Pencet MULAI FLAPPY dulu!');flappyY-=35;playBeep(1000);document.getElementById('flappyBird').style.top=flappyY+'px';}
+function selesaiFlappy(m){flappyAktif=false;clearInterval(flappyInterval);document.getElementById('flappyArea').querySelectorAll('.pipe').forEach(e=>e.remove());if(m){addKoin(800*rebirthMult());document.getElementById('flappyHasil').innerText='FLAPPY BERHASIL! +'+(800*rebirthMult())+'!';}else{document.getElementById('flappyHasil').innerText='Nabrak pipa! Skor: '+flappySkor+'. Coba lagi!';}update();simpanSkor();}
+function mulaiSnake(){if(snakeAktif)return;snakeAktif=true;snakeX=5;snakeY=5;snakeDir='right';snakeBody=[[5,5]];snakeFood=[8,8];snakeSkor=0;document.getElementById('snakeHasil').innerText='Makan koin biar panjang!';document.getElementById('snakeSkor').innerText=0;document.getElementById('snakePanjang').innerText=1;renderSnake();snakeInterval=setInterval(()=>{if(!snakeAktif)return;if(snakeDir=='right')snakeX++;if(snakeDir=='left')snakeX--;if(snakeDir=='up')snakeY--;if(snakeDir=='down')snakeY++;if(snakeX<0||snakeX>15||snakeY<0||snakeY>8){selesaiSnake(false);return;}snakeBody.unshift([snakeX,snakeY]);if(snakeX==snakeFood[0]&&snakeY==snakeFood[1]){snakeSkor++;addKoin(100*rebirthMult());snakeFood=[Math.floor(Math.random()*15),Math.floor(Math.random()*8)];playBeep(1200);if(snakeSkor>=5){selesaiSnake(true);return;}}else{snakeBody.pop();}document.getElementById('snakeSkor').innerText=snakeSkor;document.getElementById('snakePanjang').innerText=snakeBody.length;renderSnake();},300);}
+function gerakSnake(d){if(!snakeAktif)return;if(d=='up'&&snakeDir!='down')snakeDir='up';if(d=='down'&&snakeDir!='up')snakeDir='down';if(d=='left'&&snakeDir!='right')snakeDir='left';if(d=='right'&&snakeDir!='left')snakeDir='right';}
+function renderSnake(){let board=document.getElementById('snakeBoard');board.innerHTML='';snakeBody.forEach((b,i)=>{let el=document.createElement('div');el.className='snakeCell';el.innerText=i==0?'🦊':'🟢';el.style.left=(b[0]*22)+'px';el.style.top=(b[1]*18)+'px';board.appendChild(el);});let f=document.createElement('div');f.className='snakeCell';f.innerText='🪙';f.style.left=(snakeFood[0]*22)+'px';f.style.top=(snakeFood[1]*18)+'px';board.appendChild(f);}
+function selesaiSnake(m){snakeAktif=false;clearInterval(snakeInterval);if(m){addKoin(500*rebirthMult());document.getElementById('snakeHasil').innerText='SNAKE BERHASIL! +'+(500*rebirthMult())+'!';}else{document.getElementById('snakeHasil').innerText='Game Over! Skor: '+snakeSkor+'. Coba lagi!';}update();simpanSkor();}
+function buatMoleGrid(){let grid=document.getElementById('moleGrid');grid.innerHTML='';for(let i=0;i<9;i++){let d=document.createElement('div');d.className='moleHole';d.innerText='🕳️';d.id='hole'+i;d.onclick=()=>{if(!moleAktif)return;if(moleCurrent==i){moleSkor++;addKoin(50*rebirthMult());playBeep(1200);document.getElementById('moleSkor').innerText=moleSkor;document.getElementById('moleHasil').innerText='KENA! +'+(50*rebirthMult())+'! Cepet banget!';d.innerText='💥';d.classList.remove('active');moleCurrent=-1;if(moleSkor>=10){selesaiMole(true);}}else{moleMiss++;document.getElementById('moleMiss').innerText=moleMiss;playBeep(200);}};grid.appendChild(d);}}
+function mulaiMole(){if(moleAktif)return;moleAktif=true;moleSkor=0;moleTimer=30;moleMiss=0;moleCurrent=-1;buatMoleGrid();document.getElementById('moleHasil').innerText='Tikusnya nongol! Pukul cepet!';document.getElementById('moleSkor').innerText=0;document.getElementById('moleTimer').innerText=30;document.getElementById('moleMiss').innerText=0;moleInterval=setInterval(()=>{moleTimer--;document.getElementById('moleTimer').innerText=moleTimer;if(moleTimer<=0){selesaiMole(moleSkor>=10);}},1000);moleSpawnInterval=setInterval(()=>{if(!moleAktif)return;if(moleCurrent>=0){let old=document.getElementById('hole'+moleCurrent);if(old){old.innerText='🕳️';old.classList.remove('active');}}let idx=Math.floor(Math.random()*9);moleCurrent=idx;let hole=document.getElementById('hole'+idx);if(hole){hole.innerText='🐹';hole.classList.add('active');setTimeout(()=>{if(moleCurrent==idx){hole.innerText='🕳️';hole.classList.remove('active');moleCurrent=-1;}},900);}},1000);}
+function selesaiMole(m){moleAktif=false;clearInterval(moleInterval);clearInterval(moleSpawnInterval);document.querySelectorAll('.moleHole').forEach(h=>{h.innerText='🕳️';h.classList.remove('active');});if(m){addKoin(1000*rebirthMult());document.getElementById('moleHasil').innerText='🎉 PUKUL TIKUS BERHASIL! Pukul 10x! +'+(1000*rebirthMult())+'! Kamu refleksnya gila!';playBeep(1500);}else{document.getElementById('moleHasil').innerText='Waktu habis! Kamu pukul '+moleSkor+'/10 tikus. Coba lagi, lebih cepet!';}update();simpanSkor();}
+function bukaTelur(){let today=new Date().toDateString();if(localStorage.getItem('telurHariIni')==today)return alert('Udah buka telur hari ini!');localStorage.setItem('telurHariIni',today);let pets=[['Kucing',2],['Naga',10],['Unicorn',25],['Naga Galaxy',100]];let p=pets[Math.floor(Math.random()*pets.length)];petPerDetik+=p[1];petList+=', '+p[0];document.getElementById('telur').innerText='🐣';document.getElementById('telurHasil').innerText='Dapet '+p[0]+'! +'+p[1]+'/detik!';update();alert('Telur menetas! Dapet '+p[0]+'!');}
+function putarWheel(){let today=new Date().toDateString();if(localStorage.getItem('wheelHariIni')==today)return alert('Udah putar hari ini!');localStorage.setItem('wheelHariIni',today);let h=['100 Koin','300 Koin','500 Koin','Pet Kucing Gratis!'][Math.floor(Math.random()*4)];if(h=='100 Koin')addKoin(100);if(h=='300 Koin')addKoin(300);if(h=='500 Koin')addKoin(500);if(h=='Pet Kucing Gratis!'){petPerDetik+=2;petList+=', Kucing';}document.getElementById('wheelHasil').innerText='Hasil: '+h;update();alert('RODA: '+h);}
+function galiTambang(){let last=parseInt(localStorage.getItem('lastTambang')||0);if(Date.now()-last<3600000&&last!=0)return alert('Tambang masih kosong! Balik 1 jam lagi!');localStorage.setItem('lastTambang',Date.now());let h=Math.floor(Math.random()*500+200);addKoin(h);document.getElementById('tambangInfo').innerText='Dapet +'+h+' koin!';update();alert('Tambang digali! +'+h);}
+function bukaBox(){let today=new Date().toDateString();if(localStorage.getItem('boxHariIni')==today)return alert('Udah buka box hari ini!');localStorage.setItem('boxHariIni',today);let h=[100,200,300,500,1000][Math.floor(Math.random()*5)];addKoin(h);document.getElementById('box').innerText='🎉';document.getElementById('boxHasil').innerText='Dapet +'+h+'!';update();alert('BOX +'+h);}
+function klaimTurnamen(){let k=parseInt(localStorage.getItem('klikHariIni')||0);if(k<500)return alert('Belum 500 klik hari ini! Kamu baru '+k+' klik. Gas lagi!');addKoin(10000);update();alert('TURNAMEN MENANG! +10.000!');}
+function klaimHarian(){let today=new Date().toDateString();if(localStorage.getItem('lastClaim')==today)return alert('Udah klaim hari ini!');localStorage.setItem('lastClaim',today);addKoin(150);update();alert('+150!');}
+function pakaiRef(){let kode=document.getElementById('inputRef').value.trim().toUpperCase();if(!kode)return alert('Isi kode temen dulu!');if(localStorage.getItem('udahRef')=='1')return alert('Udah pernah pake kode!');if(kode==kodeKu)return alert('Itu kode kamu sendiri!');localStorage.setItem('udahRef','1');addKoin(200);update();document.getElementById('refHasil').innerText='Berhasil! +200!';alert('+200 dari kode temen!');}
+function shareRef(){let teks='Main Klik Koin yuk! Pake kode aku '+kodeKu+' dapet +200 gratis! Ada 10 game! https://mikajr56-coder.github.io/koinkoin/';window.open('https://wa.me/?text='+encodeURIComponent(teks));}
+function kirimKado(){let nama=document.getElementById('inputKado').value;if(!nama)return alert('Isi nama temen dulu!');if(koin<100)return alert('Butuh 100 koin!');koin-=100;addKoin(50);update();document.getElementById('kadoHasil').innerText='Kado terkirim ke '+nama+'! Kamu dapet +50!';alert('Kado terkirim!');}
+function topupWA(paket){let teks='Halo! Aku mau Top Up: '+paket+'\nNama: '+(localStorage.getItem('namaPlayer')||'Player');window.open('https://wa.me/'+nomorWA+'?text='+encodeURIComponent(teks));}
+function tukarKode(){let kode=document.getElementById('kodeTopup').value.trim().toUpperCase();if(kode=='HEMAT5'){addKoin(1000);gems+=1;document.getElementById('kodeHasil').innerText='Berhasil! +1000 Koin';}else if(kode=='SULTAN10'){addKoin(5000);gems+=5;document.getElementById('kodeHasil').innerText='Berhasil! +5000 Koin + Skin!';}else{document.getElementById('kodeHasil').innerText='Kode salah / belum bayar!';return;}update();alert('Top Up berhasil!');}
+function tukarMisteri(){let kode=document.getElementById('kodeMisteri').value.trim().toUpperCase();if(kode=='MERDEKA45'){if(localStorage.getItem('udahMerdeka')=='1')return alert('Udah pernah nuker!');localStorage.setItem('udahMerdeka','1');addKoin(4500);update();document.getElementById('misteriHasil').innerText='MERDEKA! +4500!';alert('MERDEKA! +4500!');}else{document.getElementById('misteriHasil').innerText='Kode salah!';}}
+function simpanSkor(){let nama=bingkai+' '+avatar+' '+(localStorage.getItem('namaPlayer')||'Player');if(koin>=10000)nama='👑 '+nama;let board=JSON.parse(localStorage.getItem('board')||'[]');board.push({nama:nama,skor:koin});board.sort((a,b)=>b.skor-a.skor);board=board.slice(0,5);localStorage.setItem('board',JSON.stringify(board));tampilBoard();}
+function tampilBoard(){let board=JSON.parse(localStorage.getItem('board')||'[]');let html='';board.forEach(b=>{html+='<li>'+b.nama+' - '+b.skor+' koin</li>';});document.getElementById('leaderboard').innerHTML=html||'<li>Belum ada yang main</li>';let best=localStorage.getItem('bestKoin')||0;if(koin>best)localStorage.setItem('bestKoin',koin);document.getElementById('best').innerText='Rekor: '+(localStorage.getItem('bestKoin')||0)+' koin';}
+function shareSkor(){let nama=localStorage.getItem('namaPlayer')||'Aku';let teks=nama+' dapet '+koin+' koin di Klik Koin V21! Ada 10 game! Main di sini: https://mikajr56-coder.github.io/koinkoin/';window.open('https://wa.me/?text='+encodeURIComponent(teks));}
+setInterval(()=>{if(petPerDetik>0||kotaIncome>0){addKoin(petPerDetik+kotaIncome);update();}},1000);
+let savedNama=localStorage.getItem('namaPlayer');if(savedNama)document.getElementById('namaPlayer').innerText=savedNama;
+document.getElementById('avatarNow').innerText=avatar;
+document.getElementById('bingkaiNow').innerText=bingkai;
+buatMoleGrid();
+update();
+</script>
+</body>
+</html>
